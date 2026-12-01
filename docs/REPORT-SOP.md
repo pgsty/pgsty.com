@@ -31,6 +31,8 @@
 固定公开归档：
 <https://github.com/pgsty/pgsty.com/releases/tag/report-20261201T093018Z-9c19ee4d>。
 manifest SHA-256：`79a99fdc6b565ce6408ec4f9ba4038fc7a91e6f2ed89e72a39842e7fff706dff`。
+公网浏览器检查发现深色模式的 Star 合计线和说明文字对比度不足，随后将个人/组织
+总览中的组织与合计配色、说明文字接入现有主题变量；未改变已归档的数据或 partial 语义。
 本地使用 OINK 1.7.0、Hugo 0.170.1、Go 1.27.4；120 项 Python 测试、92 项来源检查、
 13 项账本与范围对账及官网固定主题检查通过。发布与公网验证结果以外置
 `~/.local/share/repoort/verification/refresh-20261201/` 最终收据和 Repoort

@@ -9,6 +9,7 @@
   --slate-800:var(--ink-heading);--slate-900:var(--ink-heading);
   --brand-50:var(--pg-soft);--brand-100:var(--pg-soft);--brand-200:var(--pg-border);
   --brand-500:var(--pg);--brand-600:var(--pg);--brand-700:var(--pg);--brand-800:var(--pg-strong);
+  --brand-900:var(--ink);
   --chart-line:var(--pg);--chart-raw:color-mix(in srgb,var(--pg) 35%,var(--report-surface));--chart-grid:var(--line);
   --font-sans:var(--td-body-font-family,var(--font-body,system-ui));--font-mono:var(--td-code-font-family,ui-monospace);
   --ring:0 0 0 1px var(--line);--shadow-sm:0 0 0 1px var(--line);

@@ -484,7 +484,7 @@ Promise.resolve(window.REPOORT_READY).then(() => {
     const rows = m.months.map((month, i) => ({date:i === m.months.length-1 ? m.as_of : new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10), stars:Object.values(m.repositories||{}).reduce((sum,values)=>sum+(Number(values[i])||0),0)}));
     return lineFigure("组织 · 现存 Stars 累计",rows,"stars",{continuous:true,smooth:false,...starAxis(),seriesLabel:"组织现存 Stars",window:`${starAxis().xDomain.join(" — ")} · ${Object.keys(m.repositories||{}).length} 个有 Star 的公开仓库`,caption:"将所有公开仓库的历史累计值按日期相加；不跨仓库去重用户，不含已取消的 Stars。独立采集的组织快照仍保存在下方历史快照表中。",...opts});
   }
-  const STAR_OVERVIEW_COLORS = {personal:"#2bb3a3", organization:"#336791", total:"#0f172a"};
+  const STAR_OVERVIEW_COLORS = {personal:"#2bb3a3", organization:"var(--brand-600)", total:"var(--slate-900)"};
   function monthlyStarTotals(retained) {
     const m = retained?.monthly_by_repository;
     if (!m?.months?.length) return null;
