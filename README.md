@@ -5,7 +5,7 @@
 [![Hugo](https://img.shields.io/badge/Hugo-FF4088?logo=hugo)](https://gohugo.io/)
 
 The bilingual PGSTY corporate portal pins
-[`github.com/pgsty/oink`](https://github.com/pgsty/oink) `v1.7.0` as its Hugo
+[`github.com/pgsty/oink`](https://github.com/pgsty/oink) `v1.9.0` as its Hugo
 theme. The English and Chinese sites both present PGSTY PTE. LTD., Singapore.
 The corporate pages cover the company, software projects, professional services,
 pricing, solutions, contact, privacy, and service terms. OINK supplies navigation,
@@ -58,7 +58,7 @@ index and Command Palette. `Cmd/Ctrl-K` and `/` open page discovery and shared
 page actions; `\` opens localized portal commands. The bridge lives in
 `layouts/_partials/portal/palette.html`, while the registry, index, ranking,
 dialog, and action behavior remain owned by the pinned theme. The Appearance
-menu defaults to Paper and offers Paper, Slate, Ink, and Terminal on desktop
+menu defaults to Paper and offers Paper, Slate, GitHub, Ink, News, and Terminal on desktop
 and in the phone drawer. OINK owns the style palettes, fonts, menu, and
 `td-preset` reader preference; the corporate components map those tokens onto
 their existing layout. Colour state stays

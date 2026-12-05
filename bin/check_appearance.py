@@ -35,14 +35,14 @@ def main():
         checked += 1
         if (page.root.get("data-td-site-preset") != "paper"
                 or page.root.get("data-td-preset") != "paper"
-                or page.styles != {"paper", "slate", "ink", "terminal"}):
+                or page.styles != {"paper", "slate", "github", "ink", "news", "terminal"}):
             errors.append(str(path))
     if not checked:
         errors.append("no rendered HTML pages found")
     if errors:
         print("Appearance missing or incomplete:\n" + "\n".join(errors))
         return 1
-    print(f"Appearance: Paper default and four styles on {checked} pages")
+    print(f"Appearance: Paper default and six styles on {checked} pages")
     return 0
 
 
