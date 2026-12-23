@@ -320,8 +320,8 @@ Promise.resolve(window.REPOORT_READY).then(() => {
     svg += `<line class="hover-line" x1="0" y1="${top}" x2="0" y2="${top + ph}"/><circle class="hover-dot" r="4.5" cx="0" cy="0"/>`;
     const label = opts.seriesLabel || title.split(" · ").pop();
     charts.set(id, {w, h, label, maLabel: maN ? `${maN} 日均线` : "", pts: valid.map((r) => ({x: X(dayTime(r[key])), y: Y(Number(r[metric])), d: yearly ? String(r[key]).slice(0, 4) : monthly ? String(r[key]).slice(0, 7) : date(r[key]), v: fmt(r[metric]), m: ma.has(r) ? fmt(ma.get(r)) : "", p: isPartial(r)}))});
-    const lastComplete = [...valid].reverse().find((r) => !isPartial(r)) || valid[valid.length - 1];
-    const latest = opts.hideLatest ? "" : `<div class="figure-latest"><b>${esc(fmt(lastComplete[metric]))}</b><span>${esc(yearly ? String(lastComplete[key]).slice(0, 4) : monthly ? String(lastComplete[key]).slice(0, 7) : date(lastComplete[key]))}${isPartial(lastComplete) ? " · 部分" : ""}</span></div>`;
+    const headline = opts.asOfCount ? valid.at(-1) : [...valid].reverse().find((r) => !isPartial(r)) || valid.at(-1);
+    const latest = opts.hideLatest ? "" : `<div class="figure-latest"><b>${esc((opts.asOfCount ? count : fmt)(headline[metric]))}</b><span>${esc(yearly ? String(headline[key]).slice(0, 4) : monthly ? String(headline[key]).slice(0, 7) : date(headline[key]))}${isPartial(headline) ? " · 部分" : ""}</span></div>`;
     const legendItems = [maN ? `<span class="lg raw">日值</span><span class="lg">${maN} 日均线（剔除部分日）</span>` : "", opts.snapshots ? `<span class="lg snap">真实快照之间的连线</span>` : "", hasPartial ? `<span class="lg partial">部分窗口：虚线 + 空心点</span>` : ""].join("");
     const aria = `${title}。${observedRange(rows, key)}。${useLog ? "对数纵轴。" : ""}${maN ? `含 ${maN} 日均线。` : ""}${hasPartial ? t("部分窗口使用虚线和空心点标记。") : ""}数值见后续可下载表格。`;
     return `<figure class="${cls}"><div class="figure-head"><div class="figure-heading"><div class="figure-title">${esc(title)}</div><div class="figure-window">${windowText}</div></div>${latest}</div><div class="chart" data-chart="${id}"><svg viewBox="0 0 ${w} ${h}" data-x-start="${new Date(tickMin).toISOString().slice(0,10)}" data-x-end="${new Date(tickMax).toISOString().slice(0,10)}" role="img" aria-label="${esc(aria)}">${svg}</svg><div class="chart-tip" hidden></div></div>${legendItems ? `<div class="legend">${legendItems}</div>` : ""}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
@@ -356,16 +356,25 @@ Promise.resolve(window.REPOORT_READY).then(() => {
       svg += `<text class="axis-text" x="${xx.toFixed(1)}" y="${h - 6}" text-anchor="middle">${esc(tick.label)}</text>`; lastX = xx;
     }
     const base = months.map(() => 0);
+    const solidCount = m.last_month_partial ? last : months.length;
+    const coordinates = (values) => values.map((v, j) => `${X(xs[j]).toFixed(1)},${Y(v).toFixed(1)}`);
     for (const layer of layers) {
       const upper = months.map((_, j) => base[j] + (Number(layer.series[j]) || 0));
-      const pts = (arr) => arr.map((v, j) => `${X(xs[j]).toFixed(1)},${Y(v).toFixed(1)}`);
-      svg += `<path class="stack-area" fill="${layer.color}" d="M${pts(upper).join("L")}L${pts(base).reverse().join("L")}Z"/>`;
+      if (solidCount) svg += `<path class="stack-area" fill="${layer.color}" d="M${coordinates(upper.slice(0,solidCount)).join("L")}L${coordinates(base.slice(0,solidCount)).reverse().join("L")}Z"/>`;
       upper.forEach((v, j) => { base[j] = v; });
     }
-    svg += `<path class="line stack-total" d="M${totals.map((v, j) => `${X(xs[j]).toFixed(1)},${Y(v).toFixed(1)}`).join("L")}"/>`;
+    const outline = coordinates(totals);
+    if (solidCount) svg += `<path class="line stack-total" d="M${outline.slice(0,solidCount).join("L")}"/>`;
+    if (m.last_month_partial) {
+      if (last) svg += `<path class="line partial" d="M${outline.slice(-2).join("L")}"/>`;
+      if (!snaps.length) svg += `<circle class="point partial" cx="${X(xs[last]).toFixed(1)}" cy="${Y(totals[last]).toFixed(1)}" r="4"/>`;
+    }
     if (snaps.length) {
       svg += `<path class="line snap stack-total" d="M${X(xs[last]).toFixed(1)},${Y(totals[last]).toFixed(1)}${snaps.map((x) => `L${X(dayTime(x.date)).toFixed(1)},${Y(Number(x.stars)).toFixed(1)}`).join("")}"/>`;
-      for (const x of snaps) { const px = X(dayTime(x.date)), py = Y(Number(x.stars)); svg += `<circle class="point stack-snap" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/><text class="snap-label" x="${px.toFixed(1)}" y="${(py - 10).toFixed(1)}" text-anchor="end">${esc(count(x.stars))}</text>`; }
+      // Daily snapshots often fall within a single pixel on a multi-year axis.
+      // Keep every observation in the line and tooltip, label only the latest one.
+      const x = snaps.at(-1), px = X(dayTime(x.date)), py = Y(Number(x.stars));
+      svg += `<circle class="point partial" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/><text class="snap-label" x="${px.toFixed(1)}" y="${(py - 10).toFixed(1)}" text-anchor="end">${esc(count(x.stars))}</text>`;
     }
     svg += `<line class="hover-line" x1="0" y1="${top0}" x2="0" y2="${top0 + ph}"/><circle class="hover-dot" r="4.5" cx="0" cy="0"/>`;
     const pts = months.map((mo, j) => ({x: X(xs[j]), y: Y(totals[j]), d: j === last && m.last_month_partial ? `${mo}（截至 ${date(asOf)}）` : mo, v: count(totals[j]), m: "", p: false,
@@ -472,7 +481,8 @@ Promise.resolve(window.REPOORT_READY).then(() => {
   function retainedStarFigure(opts = {}) {
     const {retained, rows} = retainedStarRows();
     if (!rows.length) return "";
-    return lineFigure("pgsty/pigsty · 现存 Stars 累计", rows, "stars", {continuous: true, smooth: false, ...starAxis(), seriesLabel: "现存 Stars 累计", window: `${starAxis().xDomain?.join(" — ") || observedRange(rows)} · 截至 ${date(retained.as_of || retained.captured_at)}`, caption: "GitHub 历史日计数按月累计；不含已取消的 Stars。与组织图共享时间轴，仓库首个历史点之前留白，当前月累计至采集日。", ...opts});
+    if (retained.monthly_by_repository?.last_month_partial) rows.at(-1).is_partial_month = true;
+    return lineFigure("pgsty/pigsty · 现存 Stars 累计", rows, "stars", {asOfCount: true, continuous: true, smooth: false, ...starAxis(), seriesLabel: "现存 Stars 累计", window: `${observedRange(rows)}`, caption: "GitHub 历史日计数按月累计；不含已取消的 Stars。与组织图共享时间轴，仓库首个历史点之前留白，当前月累计至采集日。", ...opts});
   }
   function starAxis() {
     const gh = payload("github"), m = gh.retained_star_series?.monthly_by_repository;
@@ -482,7 +492,8 @@ Promise.resolve(window.REPOORT_READY).then(() => {
     const gh = payload("github"), retained = gh.retained_star_series || {}, m = retained.monthly_by_repository;
     if (!m?.months?.length) return "";
     const rows = m.months.map((month, i) => ({date:i === m.months.length-1 ? m.as_of : new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10), stars:Object.values(m.repositories||{}).reduce((sum,values)=>sum+(Number(values[i])||0),0)}));
-    return lineFigure("组织 · 现存 Stars 累计",rows,"stars",{continuous:true,smooth:false,...starAxis(),seriesLabel:"组织现存 Stars",window:`${starAxis().xDomain.join(" — ")} · ${Object.keys(m.repositories||{}).length} 个有 Star 的公开仓库`,caption:"将所有公开仓库的历史累计值按日期相加；不跨仓库去重用户，不含已取消的 Stars。独立采集的组织快照仍保存在下方历史快照表中。",...opts});
+    if (m.last_month_partial) rows.at(-1).is_partial_month = true;
+    return lineFigure("组织 · 现存 Stars 累计",rows,"stars",{asOfCount:true,continuous:true,smooth:false,...starAxis(),seriesLabel:"组织现存 Stars",window:`${m.months[0]} — ${date(m.as_of)} · ${Object.keys(m.repositories||{}).length} 个有 Star 的公开仓库`,caption:"将所有公开仓库的历史累计值按日期相加；不跨仓库去重用户，不含已取消的 Stars。独立采集的组织快照仍保存在下方历史快照表中。",...opts});
   }
   const STAR_OVERVIEW_COLORS = {personal:"#2bb3a3", organization:"var(--brand-600)", total:"var(--slate-900)"};
   function monthlyStarTotals(retained) {
@@ -500,7 +511,13 @@ Promise.resolve(window.REPOORT_READY).then(() => {
     const start = [personal.months[0], organization.months[0]].sort().at(-1);
     const months = organization.months.filter(month => month >= start && personalValues.has(month) && organizationValues.has(month));
     if (!months.length) return "";
-    const last = months.length - 1, asOf = [personal.asOf, organization.asOf].filter(Boolean).sort().at(-1) || gh.as_of;
+    const last = months.length - 1;
+    const snapshot = GROWTH.star_snapshot?.month === months[last] ? GROWTH.star_snapshot : null;
+    if (snapshot) {
+      personalValues.set(snapshot.month, snapshot.personal);
+      organizationValues.set(snapshot.month, snapshot.organization);
+    }
+    const asOf = snapshot?.as_of || [personal.asOf, organization.asOf].filter(Boolean).sort().at(-1) || gh.as_of;
     const partial = i => i === last && (personal.partial || organization.partial);
     const dates = months.map((month, i) => i === last && asOf ? date(asOf) : new Date(Date.UTC(Number(month.slice(0,4)), Number(month.slice(5,7)), 0)).toISOString().slice(0,10));
     const series = [
@@ -551,7 +568,10 @@ Promise.resolve(window.REPOORT_READY).then(() => {
     const latest = `<div class="figure-latest"><b>${esc(count(totalValues[last]))}</b><span>${esc(date(asOf))}</span></div>`;
     const legend = series.map(current => `<span class="lg swatch" style="--c:${current.color}">${esc(current.label)}</span>`).join("") + (partial(last) ? `<span class="lg partial">部分窗口：虚线 + 空心点</span>` : "");
     const title = "GitHub Star 总览", windowText = english ? `GitHub · ${months[0]} — ${date(asOf)} · Shared history` : `GitHub · ${months[0]} — ${date(asOf)} · 两边共同历史范围`;
-    const caption = english ? "Personal repositories, PGSTY organization repositories and their sum use the same month-end retained-Star basis. The chart starts at the first month with both histories; the current month is partial and uses a dashed edge with hollow points." : "个人仓库、PGSTY 组织仓库及两者合计使用同一套月末现存 Stars 口径。图表从两边都有历史的首月开始；当前月尚未结束，使用虚线和空心点。";
+    const caption = snapshot ? (english
+      ? `The dashed endpoint uses public repository counts on ${asOf}. Earlier months use retained Stars sampled on ${snapshot.personal_history_as_of} for Vonng and ${snapshot.organization_history_as_of} for PGSTY.`
+      : `虚线末点采用 ${asOf} 的公开仓库计数。往月按保留的 Star 重建，Vonng 历史样本截至 ${snapshot.personal_history_as_of}，PGSTY 截至 ${snapshot.organization_history_as_of}。`)
+      : english ? "Personal repositories, PGSTY organization repositories and their sum use the same month-end retained-Star basis. The chart starts at the first month with both histories; the current month is partial and uses a dashed edge with hollow points." : "个人仓库、PGSTY 组织仓库及两者合计使用同一套月末现存 Stars 口径。图表从两边都有历史的首月开始，当前月尚未结束，使用虚线和空心点。";
     return overviewMetrics + `<figure class="figure"><div class="figure-head"><div class="figure-heading"><div class="figure-title">${esc(title)}</div><div class="figure-window">${esc(windowText)}</div></div>${latest}</div><div class="chart" data-chart="${id}"><svg viewBox="0 0 ${w} ${h}" data-x-start="${new Date(xmin).toISOString().slice(0,10)}" data-x-end="${new Date(xmax).toISOString().slice(0,10)}" role="img" aria-label="${esc(`${title}。${windowText}。`) }">${svg}</svg><div class="chart-tip" hidden></div></div><div class="legend">${legend}</div><figcaption>${esc(caption)}</figcaption></figure>`;
   }
   function githubSection(full = false) {
