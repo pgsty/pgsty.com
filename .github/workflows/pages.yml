@@ -42,8 +42,8 @@ jobs:
       - name: Install Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          # OINK v1.9.1 uses FileInfo.Meta.Module in actions/page-urls.html.
-          # Recheck this pin when the theme supports Hugo 0.173 or later.
+          # OINK v1.9.2 avoids FileInfo.Meta.Module template access.
+          # Keep the site on its currently validated Hugo 0.172.1 pin until the newer toolchain is revalidated.
           hugo-version: '0.172.1'
 
       - name: Validate site
