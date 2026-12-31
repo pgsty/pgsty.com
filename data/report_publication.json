@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "snapshot_id": "20261226T082006Z-b5b9739e",
-  "generated_at": "2026-12-26T08:21:27+00:00",
-  "release_url": "https://github.com/pgsty/pgsty.com/releases/download/report-20261226T082006Z-b5b9739e",
-  "manifest_url": "https://github.com/pgsty/pgsty.com/releases/download/report-20261226T082006Z-b5b9739e/manifest.json",
-  "manifest_sha256": "e414e510114a1925c2a3ee9b73580577ef61b314ab251d3e9e107aba13c25b6b"
+  "snapshot_id": "20261231T135945Z-52620971",
+  "generated_at": "2026-12-31T13:59:48+00:00",
+  "release_url": "https://github.com/pgsty/pgsty.com/releases/download/report-20261231T135945Z-52620971",
+  "manifest_url": "https://github.com/pgsty/pgsty.com/releases/download/report-20261231T135945Z-52620971/manifest.json",
+  "manifest_sha256": "be3cdc720b272d826a4276c86a013c98f6c39fba74ed6e99cd8674ff4aac1cf8"
 }
